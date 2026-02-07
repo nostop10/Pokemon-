@@ -1,7 +1,11 @@
 SUPÉMON WORLD CLI
+
 Projet : 1CDEV - SUPINFO World CLI Gaming
+
 Langage : C
+
 Auteur : [EVRADE]
+
 Date : Janvier 2026
 
  Description

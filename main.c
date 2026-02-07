@@ -6,20 +6,18 @@
 #include "save.h"
 
     int main() {
-    // Initialiser l'aléatoire (indispensable pour rand())
+
     srand(time(NULL));
     int running = 1;
 
     while (running) {
-        // Affiche le menu PRINCIPAL (Pas le menu starter directement)
+
         int choice = show_main_menu();
 
         if (choice == 1) {
-            // On lance la création du joueur
-            Player player = start_new_game();
-            
-            // Une fois le joueur créé, on lance le HUB (la ville)
-            // C'est ça qui empêche le jeu de fermer !
+
+            Player player = start_new_game();      
+
             main_hub(&player); 
         } 
         else if (choice == 2) {

@@ -5,12 +5,12 @@
 #include "init.h"
 #include "combat.h"
 #include "save.h"
-// Fonction pour nettoyer le buffer d'entrée (fixe les bugs de scanf)
+
 void clear_input_buffer() {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
-// --- 1. MENU PRINCIPAL ---
+
 int show_main_menu() {
     int choice;
     printf("\n========================================\n");
@@ -24,7 +24,7 @@ printf("2. Charger Partie\n");
     return choice;
 }
 
-// --- 2. NOUVELLE PARTIE ---
+
 Player start_new_game() {
     Player p;
     char name[50];
@@ -32,7 +32,7 @@ Player start_new_game() {
 
     printf("\n--- Creation du Professeur ---\n");
     printf("Entrez votre nom : ");
-    scanf("%s", name); // Note: %s s'arrête au premier espace. Pour noms composés, on utiliserait fgets.
+    scanf("%s", name); 
     strcpy(p.name, name);
 
     printf("Bienvenue, %s ! Choisissez votre partenaire :\n", p.name);
@@ -42,13 +42,13 @@ Player start_new_game() {
     printf("Choix : ");
     scanf("%d", &starterChoice);
 
-    // Initialisation du joueur
-    p.team_count = 1; // On commence avec 1 Supémon
-    p.active_supemon_index = 0; // Le premier est actif
-    p.money = 0; // On commence sans argent (ou tu peux mettre 500 si tu veux être gentil)
-    p.inventory_count = 0; // Pas d'objets au début
+    
+    p.team_count = 1; 
+    p.active_supemon_index = 0; 
+    p.money = 0; 
+    p.inventory_count = 0; 
 
-    // On récupère le Supémon via la fonction créée dans init.c
+    
     p.team[0] = get_starter(starterChoice);
 
     printf("\nVous avez recu %s ! Bonne chance !\n", p.team[0].name);
@@ -56,11 +56,9 @@ Player start_new_game() {
     return p;
 }
 
-// --- 3. MENU HUB (VILLE) ---
 int show_hub_menu() {
     int choice;
     printf("\n--- %s ---\n", "HUB VILLE"); 
-    // Note: On pourra afficher le nom du joueur ici plus tard
     printf("1. Aller dans le Sauvage (Combat)\n");
     printf("2. Boutique (Achat/Vente)\n");
     printf("3. Centre Supemon (Soins)\n");
@@ -69,16 +67,15 @@ int show_hub_menu() {
     scanf("%d", &choice);
     return choice;
 }
-// --- CENTRE DE SOIN ---
+
 void visit_center(Player *p) {
     printf("\n--- CENTRE SUPEMON ---\n");
     printf("Soin de votre equipe en cours...\n");
     
     for (int i = 0; i < p->team_count; i++) {
-        // C'est cette ligne qui est cruciale !
         p->team[i].hp = p->team[i].max_hp; 
         
-        // Reset des stats de combat
+
         p->team[i].attack = p->team[i].base_attack;
         p->team[i].defense = p->team[i].base_defense;
         p->team[i].evasion = p->team[i].base_evasion;
@@ -91,7 +88,7 @@ void visit_center(Player *p) {
     getchar();
 }
 
-// --- BOUTIQUE (Version Fonctionnelle) ---
+
 void visit_shop(Player *p) {
     printf("\n--- BOUTIQUE ---\n");
     printf("Vos Supcoins : %d\n", p->money);
@@ -104,7 +101,7 @@ void visit_shop(Player *p) {
     scanf("%d", &choice);
     clear_input_buffer();
 
-    if (choice == 1) { // ACHAT
+    if (choice == 1) { 
         if (p->money >= 100) {
             p->money -= 100;
             Item potion;
@@ -121,7 +118,7 @@ void visit_shop(Player *p) {
             printf(">> Pas assez d'argent !\n");
         }
     }
-    else if (choice == 2) { // VENTE
+    else if (choice == 2) { 
         if (p->inventory_count > 0) {
             printf("--- VENTE ---\n");
             printf("Objets possedes :\n");
@@ -134,12 +131,12 @@ void visit_shop(Player *p) {
             clear_input_buffer();
             
             if (item_to_sell > 0 && item_to_sell <= p->inventory_count) {
-                item_to_sell--; // index 0-based
+                item_to_sell--; 
                 int money_gain = p->inventory[item_to_sell].sell_price;
                 printf(">> Vendu %s pour %d Coins.\n", p->inventory[item_to_sell].name, money_gain);
                 p->money += money_gain;
                 
-                // Retirer l'objet (décalage du tableau)
+                
                 for (int i = item_to_sell; i < p->inventory_count - 1; i++) {
                     p->inventory[i] = p->inventory[i+1];
                 }
@@ -152,34 +149,32 @@ void visit_shop(Player *p) {
     printf("(Appuyez sur Entree...)\n");
     getchar();
 }
-// --- 4. BOUCLE PRINCIPALE DU JEU ---
-// Dans main_hub
+
 void main_hub(Player *p) {
     int playing = 1;
     while (playing) {
-        // ... affichage menu ...
-        int choice = show_hub_menu(); // Cette fonction contient un scanf
+
+
+        int choice = show_hub_menu(); 
         
-        // IMPORTANT : Appeler la fonction de nettoyage APRES chaque scanf
         clear_input_buffer(); 
 
         switch (choice) {
-            // ... les cases ...
-            case 1: // Sauvage
+
+            case 1: 
                 printf("\n>> Vous partez dans les hautes herbes...\n");
-                // On appelle la fonction de combat
                 start_wild_battle(p); 
                 break;
             
-            case 2: // Boutique
+            case 2: 
             visit_shop(p);
             break;
         
-            case 3: // Centre
+            case 3: 
             visit_center(p);
             break;
-            case 4: // Quitter le jeu
-                save_game(p); // On sauvegarde
+            case 4: 
+                save_game(p); 
                 printf("Au revoir %s !\n", p->name);
                 playing = 0;
                 break;

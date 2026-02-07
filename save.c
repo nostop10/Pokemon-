@@ -8,7 +8,6 @@ void save_game(Player *p) {
         perror("Erreur lors de la sauvegarde");
         return;
     }
-    // On écrit tout le bloc de mémoire de la structure Player
     fwrite(p, sizeof(Player), 1, f);
     fclose(f);
     printf("Partie sauvergardee avec succes !\n");
@@ -17,9 +16,9 @@ void save_game(Player *p) {
 int load_game(Player *p) {
     FILE *f = fopen("save.sup", "rb");
     if (f == NULL) {
-        return 0; // Pas de fichier sauvegarde
+        return 0; 
     }
-    // On lit le fichier et on remplit la structure
+
     fread(p, sizeof(Player), 1, f);
     fclose(f);
     return 1;

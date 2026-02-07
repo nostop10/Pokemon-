@@ -6,19 +6,16 @@
 #include "init.h"
 #include "structures.h"
 
-// --- UTILITAIRES ---
 
 int random_int(int min, int max) {
     return (rand() % (max - min + 1)) + min;
 }
 
-// Nettoie l'entrée clavier (idem que game.c)
 void clear_buffer() {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-// Arrondi aléatoire : 50% up, 50% down
 int random_round(float value) {
     if (value < 0) return 0;
     int integer_part = (int)value;
@@ -26,14 +23,10 @@ int random_round(float value) {
     
     if (decimal_part == 0.0) return integer_part;
     
-    // 50% de chance d'arrondir au supérieur
     if (rand() % 2 == 0) return integer_part + 1;
     else return integer_part;
 }
 
-// --- LOGIQUE DE COMBAT ---
-
-// Affiche l'état actuel du combat
 void display_battle_state(Supemon *p_sup, Supemon *enemy) {
     printf("\n----------------------------------------\n");
     printf("  %s (Ennemi)      Lvl %d\n", enemy->name, enemy->level);
@@ -44,13 +37,9 @@ void display_battle_state(Supemon *p_sup, Supemon *enemy) {
     printf("----------------------------------------\n");
 }
 
-// Génération de l'ennemi (déjà vu, mais je le remets pour que le fichier soit complet)
+
 Supemon generate_enemy(int player_level) {
-    // ... (Copie la fonction generate_enemy de l'étape précédente ici) ...
-    // Pour gagner de la place, je suppose que tu l'as déjà. 
-    // Si tu veux être sûr, copie celle de l'étape 4.2 ici.
-    
-    // CODE RACCOURCI POUR L'EXEMPLE (Copie la version complète de l'étape précédente) :
+   
     int type = random_int(1, 3);
     float base_hp, base_atk, base_def, base_eva, base_acc, base_spd;
     char name[20];
@@ -71,31 +60,28 @@ Supemon generate_enemy(int player_level) {
     return enemy;
 }
 
-// --- BOUCLE DE COMBAT PRINCIPALE ---
 
 void start_wild_battle(Player *p) {
     printf("\n=== COMBAT ENGAGE ===\n");
     
-    // Récupérer le Supémon actif
+   
     Supemon *player_sup = &p->team[p->active_supemon_index];
     if (player_sup->hp <= 0) {
         printf("Votre %s est K.O. ! Allez au Centre.\n", player_sup->name);
         return;
     }
-
-    // Générer l'ennemi
+   
     Supemon enemy = generate_enemy(player_sup->level);
     int battle_over = 0;
     int turn = 1; 
 
-    // Qui commence ?
     if (enemy.speed > player_sup->speed) turn = 0;
     else turn = 1; 
 
     while (!battle_over) {
         display_battle_state(player_sup, &enemy);
 
-        if (turn == 1) { // --- TOUR DU JOUEUR ---
+        if (turn == 1) { 
             printf("\nQue faire ?\n");
             printf("1. Attaquer\n2. Changer de Supemon\n3. Utiliser Objet\n4. Fuir\n5. Capturer\n");
             printf("Choix : ");
@@ -103,7 +89,7 @@ void start_wild_battle(Player *p) {
             scanf("%d", &action);
             clear_buffer();
 
-            if (action == 1) { // ATTAQUE
+            if (action == 1) { 
                 Move selected_move = player_sup->moves[0]; 
                 printf(">> %s utilise %s !\n", player_sup->name, selected_move.name);
                 
@@ -123,7 +109,7 @@ void start_wild_battle(Player *p) {
                     printf(">> RATE !\n");
                 }
             } 
-            else if (action == 2) { // CHANGER DE SUPEMON
+            else if (action == 2) { 
                 if (p->team_count > 1) {
                     printf("Vos Supemons :\n");
                     for (int i = 0; i < p->team_count; i++) {
@@ -146,7 +132,7 @@ void start_wild_battle(Player *p) {
                     printf(">> Vous n'avez pas d'autre Supemon !\n");
                 }
             }
-            else if (action == 3) { // UTILISER OBJET
+            else if (action == 3) { 
                 if (p->inventory_count > 0) {
                     printf("Inventaire :\n");
                     for (int i = 0; i < p->inventory_count; i++) {
@@ -174,7 +160,7 @@ void start_wild_battle(Player *p) {
                     printf(">> Votre inventaire est vide !\n");
                 }
             }
-            else if (action == 4) { // FUIR
+            else if (action == 4) { 
                 float run_chance = player_sup->speed / (player_sup->speed + enemy.speed);
                 if ((rand() % 100) / 100.0 < run_chance) {
                     printf(">> Vous avez fui !\n");
